@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>GymFit AI Assistant</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#0b0b16;color:white;padding:30px}
+.container{max-width:850px;margin:auto;background:#17172b;border:1px solid #393454;border-radius:18px;overflow:hidden}
+.header{padding:22px;background:linear-gradient(100deg,#542c9c,#9b52dc)}
+.header h2{margin:0}
+.header p{margin:8px 0 0;color:#eee}
+.chat{height:430px;overflow-y:auto;padding:22px}
+.message{padding:13px 16px;border-radius:12px;margin:12px 0;max-width:80%;line-height:1.5}
+.bot{background:#292541}
+.user{background:#7545cf;margin-left:auto}
+.controls{display:flex;padding:18px;gap:10px;border-top:1px solid #393454}
+input{flex:1;padding:14px;border-radius:10px;border:1px solid #555;background:#101020;color:white;outline:none}
+button{padding:13px 22px;border:0;border-radius:10px;background:#9855e5;color:white;cursor:pointer;font-weight:bold}
+.back{display:inline-block;color:#c9a5ff;margin-bottom:20px;text-decoration:none}
+</style>
+</head>
+<body>
+
+<a href="/" class="back">← Back to Dashboard</a>
+
+<div class="container">
+    <div class="header">
+        <h2>✨ GymFit AI Assistant</h2>
+        <p>Your Gym Management Helper</p>
+    </div>
+
+    <div class="chat" id="chat">
+        <div class="message bot">
+            Hello! I am GymFit Assistant. Ask me about members, gym, payments, attendance or database.
+        </div>
+    </div>
+
+    <div class="controls">
+        <input id="question" placeholder="Ask something..." onkeydown="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+async function sendMessage(){
+    const input=document.getElementById("question");
+    const chat=document.getElementById("chat");
+    const question=input.value.trim();
+
+    if(!question) return;
+
+    const user=document.createElement("div");
+    user.className="message user";
+    user.textContent=question;
+    chat.appendChild(user);
+    input.value="";
+
+    const loading=document.createElement("div");
+    loading.className="message bot";
+    loading.textContent="Thinking...";
+    chat.appendChild(loading);
+
+    chat.scrollTop=chat.scrollHeight;
+
+    try{
+        const response=await fetch("/ask-ai",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({question:question})
+        });
+
+        const data=await response.json();
+        loading.textContent=data.answer;
+    }catch(error){
+        loading.textContent="Something went wrong. Please try again.";
+    }
+
+    chat.scrollTop=chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>
